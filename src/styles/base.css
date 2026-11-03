@@ -106,7 +106,8 @@ img {
   :root {
     --title-h: 76px;
     /* height the phone and the hints column get: the window minus board padding, title card and gap */
-    --stage-h: max(560px, calc(100dvh - 48px - var(--title-h) - 16px));
+    /* capped at the Figma frame height (917px): taller windows don't stretch the phone, shorter ones shrink it */
+    --stage-h: max(560px, min(917px, calc(100dvh - 48px - var(--title-h) - 16px)));
   }
   .stage {
     display: block;
