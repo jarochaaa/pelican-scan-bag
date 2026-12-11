@@ -213,6 +213,20 @@ export default function App() {
                   </button>
                 </div>
 
+                {!s.helpOpen && (s.screen === 'instructions' || s.screen === 'scan') && (
+                  <div className="sim-scanner" role="group" aria-label="Simulated scanner">
+                    <span>Simulated scanner · not part of the UI</span>
+                    <div className="sim-scanner__btns">
+                      <button type="button" className="sim-scanner__btn sim-scanner__btn--location" onClick={scanLocation}>
+                        Scan Location
+                      </button>
+                      <button type="button" className="sim-scanner__btn" onClick={scanBag}>
+                        Scan Bag
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="lang-switch" role="group" aria-label="App language">
                   <span>App language</span>
                   <div className="lang-switch__opts">

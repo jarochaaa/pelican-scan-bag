@@ -1384,3 +1384,42 @@
     color: #fff;
   }
 }
+
+/* Simulated hardware scanner: on desktop it lives outside the phone so it isn't mistaken for Pelican UI */
+.sim-scanner {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .scanner-fabs {
+    display: none;
+  }
+  .side .sim-scanner {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-radius: 16px;
+    background: var(--surface-app);
+    border: 1px dashed var(--text-muted);
+    color: var(--text-muted);
+    font: 600 11px/1.2 var(--font-sans);
+    letter-spacing: 0.4px;
+  }
+  .sim-scanner__btns {
+    display: flex;
+    gap: 8px;
+  }
+  .sim-scanner__btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 999px;
+    background: var(--pelican-scanner);
+    color: #141415;
+    font: 700 12px/1 var(--font-sans);
+    white-space: nowrap;
+  }
+  .sim-scanner__btn--location {
+    background: var(--cp-feedback-color-success-accent);
+  }
+}
