@@ -1,6 +1,6 @@
 import type { Lang } from './i18n';
 
-export type ScreenId = 'checkout' | 'instructions' | 'scan' | 'summary' | 'dispatch';
+export type ScreenId = 'checkout' | 'instructions' | 'scan' | 'summary' | 'dispatch' | 'complete';
 
 /** Which Pelican proposal is shown: the new Scan Bag flow, or today's flow (Scan Location → Number of Bags → Confirm Order Dispatch). */
 export type Version = 'new' | 'current';
@@ -51,6 +51,8 @@ export interface State {
   alertSeq: number;
   /** app language (the navigator, hints and banner stay English) */
   lang: Lang;
+  /** Dispatching ON = full scanning flow; OFF = checkout ends on the "You are done!" view (A2) */
+  dispatching: boolean;
   helpOpen: boolean;
   /** transient message after Done (i18n key) */
   snack: 'sent' | 'dispatched' | null;
@@ -80,6 +82,7 @@ export const initialState: State = {
   alert: null,
   alertSeq: 0,
   lang: 'en',
+  dispatching: true,
   helpOpen: false,
   snack: null,
   extras: null,
@@ -108,6 +111,7 @@ export type Action =
   | { type: 'dismissAlert' }
   | { type: 'snack'; message: 'sent' | 'dispatched' | null }
   | { type: 'setLang'; lang: Lang }
+  | { type: 'setDispatching'; on: boolean }
   | { type: 'jump'; preset: PresetId }
   | { type: 'done' }
   | { type: 'restart' }
@@ -127,7 +131,10 @@ function baseReducer(state: State, action: Action): State {
   switch (action.type) {
     case 'setVersion':
       return { ...initialState, alertSeq: state.alertSeq, version: action.version };
+    case 'setDispatching':
+      return { ...initialState, alertSeq: state.alertSeq, version: state.version, dispatching: action.on };
     case 'continueCheckout':
+      if (!state.dispatching) return { ...state, screen: 'complete' };
       // New proposal → Instructions. Current flow → Confirm Order Dispatch with the Scan Location sheet open.
       return state.version === 'current'
         ? { ...state, screen: 'dispatch', current: { ...emptyCurrent, sheet: 'location' } }
@@ -306,13 +313,15 @@ export function reducer(state: State, action: Action): State {
   const next = baseReducer(state, action);
   // the version only changes when switched, or when a preset of the other version is opened
   const version = action.type === 'jump' || action.type === 'setVersion' ? next.version : state.version;
-  return { ...next, lang: state.lang, version };
+  const dispatching = action.type === 'jump' || action.type === 'setDispatching' ? next.dispatching : state.dispatching;
+  return { ...next, lang: state.lang, version, dispatching };
 }
 
 /* ---------- Presets: jump straight to any state of the flow (used by the desktop navigator) ---------- */
 
 export type PresetId =
   | 'checkout'
+  | 'done-off'
   | 'instructions'
   | 'help'
   | 'bag-required'
@@ -341,6 +350,7 @@ export type PresetId =
 
 export const PRESETS: { id: PresetId; code: string; label: string; group: string }[] = [
   { id: 'checkout', code: 'A1', label: 'Checkout done view', group: 'Entry' },
+  { id: 'done-off', code: 'A2', label: 'Dispatching off · You are done', group: 'Entry' },
   { id: 'instructions', code: 'B1', label: 'Instructions', group: 'Entry' },
   { id: 'help', code: 'B2', label: 'Help (same instructions)', group: 'Entry' },
   { id: 'bag-required', code: 'C1', label: 'Location scanned · 0 bags', group: 'Scanning' },
@@ -385,6 +395,7 @@ export function codeFor(s: State): string {
     return c.dispatch.length ? 'G4' : 'G5';
   }
   if (s.screen === 'checkout') return 'A1';
+  if (s.screen === 'complete') return 'A2';
   if (s.screen === 'instructions') return 'B1';
   if (s.screen === 'summary') return 'D1';
   if (s.extras) return s.extras === 'select' ? 'F1' : s.extras === 'delete' ? 'F2' : 'F3';
@@ -400,8 +411,9 @@ export function codeFor(s: State): string {
 function applyPreset(prev: State, preset: PresetId): State {
   const next = presetState(prev, preset);
   // checkout is shared by both versions; every other preset belongs to one version
-  const version = preset === 'checkout' ? prev.version : preset.startsWith('cur-') ? 'current' : 'new';
-  return { ...next, version };
+  const version = preset === 'checkout' || preset === 'done-off' ? prev.version : preset.startsWith('cur-') ? 'current' : 'new';
+  const dispatching = preset === 'done-off' ? false : preset === 'checkout' ? prev.dispatching : true;
+  return { ...next, version, dispatching };
 }
 
 function presetState(prev: State, preset: PresetId): State {
@@ -419,6 +431,8 @@ function presetState(prev: State, preset: PresetId): State {
   switch (preset) {
     case 'checkout':
       return base;
+    case 'done-off':
+      return { ...base, screen: 'complete', dispatching: false };
     case 'instructions':
       return { ...base, screen: 'instructions' };
     case 'help':

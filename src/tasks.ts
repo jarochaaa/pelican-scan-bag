@@ -84,6 +84,7 @@ export function taskFor(s: State): Task {
   if (s.helpOpen) return T.help;
   switch (s.screen) {
     case 'checkout':
+    case 'complete':
       return T.checkout;
     case 'instructions':
       return T.instructions;

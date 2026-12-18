@@ -41,7 +41,12 @@ export function TesterNotes({ s, code }: { s: State; code: string }) {
     case 'A1':
       title = 'Checkout done view';
       lines.push('The picker has just finished picking order #123: three products under “Picked”.');
-      lines.push('“Continue checkout” goes to Instructions (B1). The back arrow does nothing in the prototype.');
+      lines.push('With Dispatching ON the button reads “Start Dispatching” and goes to Instructions (B1); with it OFF it reads “Continue checkout” and ends on A2. The back arrow does nothing in the prototype.');
+      break;
+    case 'A2':
+      title = 'You are done (Dispatching off)';
+      lines.push('Dispatching is switched OFF: checkout ends here, with no scanning part. The “Start Order Dispatching” button is shown disabled.');
+      lines.push('Use “Dispatching” in the side column to switch it back ON.');
       break;
     case 'B1':
       title = 'Instructions';

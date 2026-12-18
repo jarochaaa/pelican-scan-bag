@@ -26,7 +26,7 @@ const PICKED: Product[] = [
   { name: 'Almond Nuts Brandenburg BIO Fruit', image: almonds, tags: [{ status: 'error', label: '0 kg' }] },
 ];
 
-export function Checkout({ onBack, onContinue }: { onBack: () => void; onContinue: () => void }) {
+export function Checkout({ onBack, onContinue, dispatching }: { onBack: () => void; onContinue: () => void; dispatching: boolean }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<'to-pick' | 'picked'>('picked');
   const products = tab === 'picked' ? PICKED : [];
@@ -63,7 +63,7 @@ export function Checkout({ onBack, onContinue }: { onBack: () => void; onContinu
         </div>
       </div>
       <div className="screen__cta">
-        <Button onClick={onContinue}>{t('continueCheckout')}</Button>
+        <Button onClick={onContinue}>{dispatching ? t('startDispatching') : t('continueCheckout')}</Button>
       </div>
     </div>
   );

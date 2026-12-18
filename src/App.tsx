@@ -4,6 +4,7 @@ import { TesterNotes } from './components/TesterNotes';
 import { Alert } from './components/ui';
 import { I18nProvider, LANGS, makeI18n } from './i18n';
 import { Checkout } from './screens/Checkout';
+import { CompleteScreen } from './screens/Complete';
 import { DispatchScreen } from './screens/Dispatch';
 import { HelpScreen, InstructionsScreen } from './screens/Instructions';
 import { ScanScreen } from './screens/Scan';
@@ -65,7 +66,7 @@ export default function App() {
   const i18n = makeI18n(s.lang);
   const isCurrent = s.version === 'current';
   // each version lists its own presets (the checkout view is shared)
-  const presets = PRESETS.filter((p) => (isCurrent ? p.group === 'Current version' || p.id === 'checkout' : p.group !== 'Current version'));
+  const presets = PRESETS.filter((p) => (isCurrent ? p.group === 'Current version' || p.id === 'checkout' || p.id === 'done-off' : p.group !== 'Current version'));
   const row = (id: PresetId) => {
     const p = PRESETS.find((x) => x.id === id)!;
     return (
@@ -155,8 +156,10 @@ export default function App() {
                   {s.helpOpen && <HelpScreen onClose={() => dispatch({ type: 'help', open: false })} />}
 
                   {!s.helpOpen && s.screen === 'checkout' && (
-                    <Checkout onBack={() => {}} onContinue={() => dispatch({ type: 'continueCheckout' })} />
+                    <Checkout dispatching={s.dispatching} onBack={() => {}} onContinue={() => dispatch({ type: 'continueCheckout' })} />
                   )}
+
+                  {!s.helpOpen && s.screen === 'complete' && <CompleteScreen onBack={() => dispatch({ type: 'go', screen: 'checkout' })} />}
 
                   {!s.helpOpen && s.screen === 'instructions' && (
                     <InstructionsScreen onBack={() => dispatch({ type: 'go', screen: 'checkout' })} onInfo={info} onScanLocation={scanLocation} onScanBag={scanBag} />
@@ -210,6 +213,9 @@ export default function App() {
                   </div>
                   <button type="button" className="version-switch" onClick={() => dispatch({ type: 'setVersion', version: isCurrent ? 'new' : 'current' })}>
                     Switch Version
+                  </button>
+                  <button type="button" className="version-switch version-switch--dispatch" aria-pressed={s.dispatching} onClick={() => dispatch({ type: 'setDispatching', on: !s.dispatching })}>
+                    Dispatching: {s.dispatching ? 'ON' : 'OFF'}
                   </button>
                 </div>
 
