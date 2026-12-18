@@ -159,7 +159,7 @@ export default function App() {
                     <Checkout dispatching={s.dispatching} onBack={() => {}} onContinue={() => dispatch({ type: 'continueCheckout' })} />
                   )}
 
-                  {!s.helpOpen && s.screen === 'complete' && <CompleteScreen onBack={() => dispatch({ type: 'go', screen: 'checkout' })} />}
+                  {!s.helpOpen && s.screen === 'complete' && <CompleteScreen onBack={() => dispatch({ type: 'go', screen: 'checkout' })} onRestart={() => dispatch({ type: 'go', screen: 'checkout' })} />}
 
                   {!s.helpOpen && s.screen === 'instructions' && (
                     <InstructionsScreen onBack={() => dispatch({ type: 'go', screen: 'checkout' })} onInfo={info} onScanLocation={scanLocation} onScanBag={scanBag} />
